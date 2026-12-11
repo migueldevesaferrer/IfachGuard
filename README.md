@@ -1,8 +1,20 @@
 # IfachGuard
 
-## Dominio
+Asistente conversacional con recuperación aumentada (RAG) para responder preguntas sobre el Parque Natural del Penyal d'Ifac (Calpe) a partir de un corpus documental del proyecto. Está pensado para consultas sobre normativa, uso público, conservación, flora y fauna y vías de escalada, citando la procedencia de los fragmentos recuperados y reconociendo cuándo la evidencia disponible no basta.
 
-Asistente conversacional centrado en el Parque Natural del Penyal d'Ifac (Calpe). Responde consultas sobre normativa, uso público, flora y fauna y vías de escalada, utilizando como base el corpus del proyecto: legislación oficial vigente del parque y documentación complementaria.
+## Arquitectura
+
+- **Interfaz:** aplicación conversacional en Streamlit (`streamlit_app.py`), con historial por sesión.
+- **Agente:** grafo de LangGraph (`ifachguard_agent.py`) con un nodo de guardrails previo al razonamiento y una herramienta de consulta al corpus.
+- **Recuperación:** ChromaDB persistido en `chroma_db_ifach/`, con embeddings de Google Gemini; se recuperan los fragmentos más relevantes junto con sus metadatos de procedencia.
+- **Generación:** modelo Gemini configurado en el agente, instruido para basarse en los fragmentos recuperados, distinguir normativa oficial de guías complementarias y no facilitar instrucciones para eludir controles o infringir normas.
+- **Corpus:** documentos en `data/` sobre el parque, su plan rector y modificaciones, prevención de incendios, senderismo, escalada y conservación.
+
+## Limitaciones
+
+- Las respuestas dependen del corpus incluido y de su fecha de verificación; para horarios, reservas, cierres o condiciones de acceso deben comprobarse los avisos oficiales vigentes.
+- El proyecto no incluye una evaluación cuantitativa del sistema RAG ni una demo pública enlazada en este repositorio.
+- Se necesita una API key de Gemini para ejecutar tanto el notebook como la aplicación.
 
 ## System prompt
 
@@ -20,11 +32,7 @@ El notebook lee la clave desde `.env` en la raíz del proyecto:
 GEMINI_API_KEY=tu_clave_de_google_gemini
 ```
 
-Para Streamlit local, copia `.streamlit/secrets.toml.example` a `.streamlit/secrets.toml` y añade la misma clave:
-
-```powershell
-Copy-Item .streamlit/secrets.toml.example .streamlit/secrets.toml
-```
+Para Streamlit local, crea el archivo `.streamlit/secrets.toml` (no está versionado) y añade la misma clave:
 
 ```toml
 GEMINI_API_KEY = "tu_clave_de_google_gemini"
